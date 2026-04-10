@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTI 性格测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .question-container {
+            margin-bottom: 30px;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 18px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            background: white;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .option-letter {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+            color: #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .option.selected .option-letter {
+            background: white;
+            color: #667eea;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .result-container {
+            text-align: center;
+            display: none;
+        }
+
+        .result-type {
+            font-size: 4em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 20px 0;
+        }
+
+        .result-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .result-description {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .traits {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .trait {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        .trait-label {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .trait-value {
+            color: #333;
+        }
+
+        .welcome-screen {
+            text-align: center;
+        }
+
+        .welcome-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+
+        .welcome-text {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .dimension-bars {
+            margin: 30px 0;
+        }
+
+        .dimension {
+            margin-bottom: 20px;
+        }
+
+        .dimension-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .dimension-bar {
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .dimension-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease;
+            position: relative;
+        }
+
+        .dimension-fill.ei { background: linear-gradient(90deg, #ff6b6b, #ee5a5a); }
+        .dimension-fill.sn { background: linear-gradient(90deg, #4ecdc4, #44a08d); }
+        .dimension-fill.tf { background: linear-gradient(90deg, #ffe66d, #f4d03f); }
+        .dimension-fill.jp { background: linear-gradient(90deg, #a8e6cf, #88d8b0); }
+
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            animation: confetti-fall 3s ease-out forwards;
+        }
+
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+            h1 {
+                font-size: 1.8em;
+            }
+            .result-type {
+                font-size: 3em;
+            }
+            .traits {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 欢迎页面 -->
+        <div id="welcomeScreen" class="welcome-screen">
+            <div class="welcome-icon">🎯</div>
+            <h1>MBTI 性格测试</h1>
+            <p class="welcome-text">
+                欢迎来到 MBTI 性格测试！这个测试将帮助你了解自己的性格类型。<br>
+                测试包含 20 道题目，大约需要 3-5 分钟完成。<br>
+                请根据你的真实感受选择最符合的选项，没有对错之分。
+            </p>
+            <button class="btn btn-primary" onclick="startTest()">开始测试</button>
+        </div>
+
+        <!-- 测试页面 -->
+        <div id="testScreen" style="display: none;">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            
+            <div class="question-container">
+                <div class="question-number">问题 <span id="currentQuestion">1</span> / <span id="totalQuestions">20</span></div>
+                <div class="question-text" id="questionText"></div>
+                <div class="options" id="optionsContainer"></div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-secondary" id="prevBtn" onclick="previousQuestion()" disabled>上一题</button>
+                <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>下一题</button>
+            </div>
+        </div>
+
+        <!-- 结果页面 -->
+        <div id="resultScreen" class="result-container">
+            <div class="welcome-icon">🎉</div>
+            <h1>测试完成！</h1>
+            <div class="result-type" id="resultType"></div>
+            <div class="result-title" id="resultTitle"></div>
+            
+            <div class="dimension-bars" id="dimensionBars"></div>
+            
+            <div class="traits" id="traitsContainer"></div>
+            
+            <p class="result-description" id="resultDescription"></p>
+            
+            <button class="btn btn-primary" onclick="restartTest()">重新测试</button>
+        </div>
+    </div>
+
+    <div class="celebration" id="celebration"></div>
+
+    <script>
+        // MBTI 测试题目
+        const questions = [
+            {
+                text: "在社交场合中，你通常：",
+                options: [
+                    { text: "主动与陌生人交谈，享受社交", type: "E" },
+                    { text: "更喜欢与熟悉的朋友在一起", type: "I" }
+                ]
+            },
+            {
+                text: "周末你更倾向于：",
+                options: [
+                    { text: "参加聚会或户外活动", type: "E" },
+                    { text: "在家看书或做自己喜欢的事", type: "I" }
+                ]
+            },
+            {
+                text: "当你需要充电时，你会：",
+                options: [
+                    { text: "和朋友出去散心", type: "E" },
+                    { text: "独自待一会儿", type: "I" }
+                ]
+            },
+            {
+                text: "在会议或讨论中，你通常：",
+                options: [
+                    { text: "积极发言，分享想法", type: "E" },
+                    { text: "先倾听，再思考后发言", type: "I" }
+                ]
+            },
+            {
+                text: "你更关注：",
+                options: [
+                    { text: "具体的事实和细节", type: "S" },
+                    { text: "可能性和整体概念", type: "N" }
+                ]
+            },
+            {
+                text: "学习新事物时，你更喜欢：",
+                options: [
+                    { text: "按照步骤实际操作", type: "S" },
+                    { text: "先理解原理和理论", type: "N" }
+                ]
+            },
+            {
+                text: "你更信任：",
+                options: [
+                    { text: "过去的经验和实际数据", type: "S" },
+                    { text: "直觉和灵感", type: "N" }
+                ]
+            },
+            {
+                text: "描述事物时，你倾向于：",
+                options: [
+                    { text: "详细描述具体细节", type: "S" },
+                    { text: "概括主要特征和意义", type: "N" }
+                ]
+            },
+            {
+                text: "做决定时，你更依赖：",
+                options: [
+                    { text: "逻辑分析和客观标准", type: "T" },
+                    { text: "个人价值观和对他人的影响", type: "F" }
+                ]
+            },
+            {
+                text: "当朋友遇到困难时，你会：",
+                options: [
+                    { text: "帮助分析问题，提供解决方案", type: "T" },
+                    { text: "先给予情感支持和理解", type: "F" }
+                ]
+            },
+            {
+                text: "你更重视：",
+                options: [
+                    { text: "公平和真理", type: "T" },
+                    { text: "和谐与人际关系", type: "F" }
+                ]
+            },
+            {
+                text: "受到批评时，你更倾向于：",
+                options: [
+                    { text: "理性分析批评是否有道理", type: "T" },
+                    { text: "关注自己的感受和情绪反应", type: "F" }
+                ]
+            },
+            {
+                text: "你的生活方式更偏向：",
+                options: [
+                    { text: "有计划、有条理", type: "J" },
+                    { text: "灵活、随性", type: "P" }
+                ]
+            },
+            {
+                text: "面对截止日期，你通常：",
+                options: [
+                    { text: "提前完成，避免压力", type: "J" },
+                    { text: "在截止日期前冲刺完成", type: "P" }
+                ]
+            },
+            {
+                text: "你更喜欢：",
+                options: [
+                    { text: "确定的事情和明确的计划", type: "J" },
+                    { text: "保持开放，随机应变", type: "P" }
+                ]
+            },
+            {
+                text: "旅行时，你倾向于：",
+                options: [
+                    { text: "提前做好详细攻略", type: "J" },
+                    { text: "到了再说，随性探索", type: "P" }
+                ]
+            },
+            {
+                text: "在团队项目中，你更喜欢：",
+                options: [
+                    { text: "明确分工，按计划执行", type: "J" },
+                    { text: "根据情况灵活调整", type: "P" }
+                ]
+            },
+            {
+                text: "你的房间或办公桌通常：",
+                options: [
+                    { text: "整洁有序，物品各归其位", type: "J" },
+                    { text: "有点凌乱，但你知道东西在哪", type: "P" }
+                ]
+            },
+            {
+                text: "认识新朋友时，你：",
+                options: [
+                    { text: "很容易就能聊起来", type: "E" },
+                    { text: "需要一些时间才能放松", type: "I" }
+                ]
+            },
+            {
+                text: "面对新的机会，你：",
+                options: [
+                    { text: "仔细评估风险和实际收益", type: "S" },
+                    { text: "被未来的可能性所吸引", type: "N" }
+                ]
+            }
+        ];
+
+        // MBTI 类型描述
+        const typeDescriptions = {
+            "ISTJ": {
+                title: "检查者",
+                description: "你务实可靠，注重细节和事实。你有很强的责任心，做事有条理，是传统和秩序的维护者。你喜欢稳定的环境，是值得信赖的伙伴。",
+                traits: ["负责任", "务实", "有条理", "可靠"]
+            },
+            "ISFJ": {
+                title: "保护者",
+                description: "你温和体贴，关心他人的需求。你有很强的记忆力，重视传统和和谐。你默默付出，是团队中的稳定力量。",
+                traits: ["体贴", "忠诚", "耐心", "实际"]
+            },
+            "INFJ": {
+                title: "提倡者",
+                description: "你富有洞察力，追求意义和目的。你有强烈的价值观，关心他人的成长。你是理想主义者，致力于让世界变得更好。",
+                traits: ["有洞察力", "理想主义", "坚定", "富有同情心"]
+            },
+            "INTJ": {
+                title: "建筑师",
+                description: "你独立自主，具有战略思维。你追求知识和能力，喜欢复杂的挑战。你是天生的规划者，能够将愿景变为现实。",
+                traits: ["独立", "有战略眼光", "果断", "求知欲强"]
+            },
+            "ISTP": {
+                title: "鉴赏家",
+                description: "你灵活务实，善于解决问题。你喜欢动手操作，对事物的工作原理充满好奇。你冷静理性，在危机中表现出色。",
+                traits: ["灵活", "理性", "务实", "善于分析"]
+            },
+            "ISFP": {
+                title: "探险家",
+                description: "你温和敏感，享受当下的体验。你有艺术气质，重视个人价值观。你灵活随和，喜欢探索新的可能性。",
+                traits: ["敏感", "艺术气质", "灵活", "忠诚"]
+            },
+            "INFP": {
+                title: "调停者",
+                description: "你理想主义，忠于自己的价值观。你富有创造力，寻求生活的意义。你善解人意，渴望帮助他人实现潜能。",
+                traits: ["理想主义", "富有创造力", "善解人意", "忠诚"]
+            },
+            "INTP": {
+                title: "逻辑学家",
+                description: "你好奇好学，喜欢理论分析。你追求真理，享受独立思考。你有创新的思维方式，能够发现独特的解决方案。",
+                traits: ["好奇", "分析能力强", "客观", "创新"]
+            },
+            "ESTP": {
+                title: "企业家",
+                description: "你精力充沛，喜欢行动和冒险。你务实灵活，善于把握机会。你活在当下，能够迅速适应变化的环境。",
+                traits: ["精力充沛", "务实", "灵活", "观察力强"]
+            },
+            "ESFP": {
+                title: "表演者",
+                description: "你热情友好，喜欢与人交往。你享受生活的乐趣，善于带动气氛。你灵活随性，能够为周围的人带来欢乐。",
+                traits: ["热情", "友好", "灵活", "乐观"]
+            },
+            "ENFP": {
+                title: "竞选者",
+                description: "你热情洋溢，充满创意和可能性。你善于激励他人，追求自由和成长。你是天生的梦想家，能够点燃他人的热情。",
+                traits: ["热情", "富有创意", "善于沟通", "乐观"]
+            },
+            "ENTP": {
+                title: "辩论家",
+                description: "你聪明机智，喜欢智力挑战。你善于发现新的可能性，享受辩论的过程。你创新思维，能够打破常规思考问题。",
+                traits: ["机智", "创新", "好奇", "适应力强"]
+            },
+            "ESTJ": {
+                title: "总经理",
+                description: "你务实高效，善于组织和管理。你重视传统和秩序，有很强的执行力。你是天生的领导者，能够带领团队达成目标。",
+                traits: ["务实", "高效", "有责任心", "果断"]
+            },
+            "ESFJ": {
+                title: "执政官",
+                description: "你热心助人，重视和谐与合作。你有很强的责任感，关心他人的需求。你善于协调，是团队中的粘合剂。",
+                traits: ["热心", "有责任心", "善于合作", "忠诚"]
+            },
+            "ENFJ": {
+                title: "主人公",
+                description: "你魅力非凡，善于激励和引导他人。你有强烈的同理心，关心他人的成长。你是天生的领导者，能够帮助他人发挥潜能。",
+                traits: ["有魅力", "富有同理心", "善于激励", "可靠"]
+            },
+            "ENTJ": {
+                title: "指挥官",
+                description: "你果断自信，具有天生的领导才能。你追求效率和成果，善于制定战略。你能够组织资源，将愿景转化为现实。",
+                traits: ["果断", "自信", "有战略眼光", "高效"]
+            }
+        };
+
+        let currentQuestionIndex = 0;
+        let answers = [];
+
+        function startTest() {
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('testScreen').style.display = 'block';
+            document.getElementById('totalQuestions').textContent = questions.length;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = questions[currentQuestionIndex];
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('questionText').textContent = question.text;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                if (answers[currentQuestionIndex] === index) {
+                    optionDiv.classList.add('selected');
+                }
+                optionDiv.innerHTML = `
+                    <div class="option-letter">${String.fromCharCode(65 + index)}</div>
+                    <div>${option.text}</div>
+                `;
+                optionDiv.onclick = () => selectOption(index);
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            updateProgress();
+            updateButtons();
+        }
+
+        function selectOption(index) {
+            answers[currentQuestionIndex] = index;
+            showQuestion();
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function updateButtons() {
+            document.getElementById('prevBtn').disabled = currentQuestionIndex === 0;
+            document.getElementById('nextBtn').disabled = answers[currentQuestionIndex] === undefined;
+            document.getElementById('nextBtn').textContent = 
+                currentQuestionIndex === questions.length - 1 ? '查看结果' : '下一题';
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion();
+            }
+        }
+
+        function calculateResult() {
+            let scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+            
+            answers.forEach((answerIndex, questionIndex) => {
+                const type = questions[questionIndex].options[answerIndex].type;
+                scores[type]++;
+            });
+
+            let result = '';
+            result += scores.E >= scores.I ? 'E' : 'I';
+            result += scores.S >= scores.N ? 'S' : 'N';
+            result += scores.T >= scores.F ? 'T' : 'F';
+            result += scores.J >= scores.P ? 'J' : 'P';
+
+            return { type: result, scores };
+        }
+
+        function showResult() {
+            const result = calculateResult();
+            const description = typeDescriptions[result.type];
+
+            document.getElementById('testScreen').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+
+            document.getElementById('resultType').textContent = result.type;
+            document.getElementById('resultTitle').textContent = description.title;
+            document.getElementById('resultDescription').textContent = description.description;
+
+            // 显示维度分数
+            const dimensionBars = document.getElementById('dimensionBars');
+            dimensionBars.innerHTML = `
+                <div class="dimension">
+                    <div class="dimension-labels">
+                        <span>外向 (E)</span>
+                        <span>内向 (I)</span>
+                    </div>
+                    <div class="dimension-bar">
+                        <div class="dimension-fill ei" style="width: ${(result.scores.E / 5 * 100)}%; margin-left: 0;"></div>
+                    </div>
+                </div>
+                <div class="dimension">
+                    <div class="dimension-labels">
+                        <span>实感 (S)</span>
+                        <span>直觉 (N)</span>
+                    </div>
+                    <div class="dimension-bar">
+                        <div class="dimension-fill sn" style="width: ${(result.scores.S / 5 * 100)}%; margin-left: 0;"></div>
+                    </div>
+                </div>
+                <div class="dimension">
+                    <div class="dimension-labels">
+                        <span>思考 (T)</span>
+                        <span>情感 (F)</span>
+                    </div>
+                    <div class="dimension-bar">
+                        <div class="dimension-fill tf" style="width: ${(result.scores.T / 5 * 100)}%; margin-left: 0;"></div>
+                    </div>
+                </div>
+                <div class="dimension">
+                    <div class="dimension-labels">
+                        <span>判断 (J)</span>
+                        <span>知觉 (P)</span>
+                    </div>
+                    <div class="dimension-bar">
+                        <div class="dimension-fill jp" style="width: ${(result.scores.J / 5 * 100)}%; margin-left: 0;"></div>
+                    </div>
+                </div>
+            `;
+
+            // 显示特质
+            const traitsContainer = document.getElementById('traitsContainer');
+            traitsContainer.innerHTML = description.traits.map(trait => `
+                <div class="trait">
+                    <div class="trait-label">核心特质</div>
+                    <div class="trait-value">${trait}</div>
+                </div>
+            `).join('');
+
+            // 庆祝动画
+            createConfetti();
+        }
+
+        function createConfetti() {
+            const celebration = document.getElementById('celebration');
+            const colors = ['#667eea', '#764ba2', '#f093fb', '#f5576c', '#4facfe', '#00f2fe'];
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                celebration.appendChild(confetti);
+            }
+
+            setTimeout(() => {
+                celebration.innerHTML = '';
+            }, 3000);
+        }
+
+        function restartTest() {
+            currentQuestionIndex = 0;
+            answers = [];
+            document.getElementById('resultScreen').style.display = 'none';
+            document.getElementById('welcomeScreen').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
